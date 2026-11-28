@@ -1,0 +1,12 @@
+{
+  "name": "selva-viva",
+  "version": "1.0.0",
+  "description": "Selva Viva - Plataforma ciudadana de reportes ambientales con SQLite local",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
