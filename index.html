@@ -797,6 +797,8 @@ function buildIssueCard(r) {
  const img = document.createElement('img');
  img.src = r.image_url || 'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=800&q=80';
  img.alt = r.category || 'Reporte ambiental';
+ img.referrerPolicy = 'no-referrer';
+ img.loading = 'lazy';
 
  const body = document.createElement('div');
  body.className = 'issue-body';
