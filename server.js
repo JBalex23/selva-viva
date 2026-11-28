@@ -227,7 +227,33 @@ function initDatabase() {
       FOREST_POOL[0]
     );
   }
+
+  deduplicateExistingImages(db);
   return db;
+}
+
+/**
+ * Ensures pre-existing rows in SQLite do not share duplicate image URLs.
+ * @param {DatabaseSync} database
+ */
+function deduplicateExistingImages(database) {
+  const rows = database.prepare('SELECT id, category, place, description, image_url FROM reports ORDER BY id ASC').all();
+  const seen = new Set();
+  const allCurated = Array.from(new Set([...TRASH_POOL, ...WATER_POOL, ...FOREST_POOL, ...FIRE_POOL, ...GENERAL_POOL]));
+  const updateStmt = database.prepare('UPDATE reports SET image_url = ? WHERE id = ?');
+
+  for (const row of rows) {
+    if (!seen.has(row.image_url)) {
+      seen.add(row.image_url);
+      continue;
+    }
+    const { pool } = resolveImageContext(row);
+    const replacement = pool.find((url) => !seen.has(url)) || allCurated.find((url) => !seen.has(url));
+    if (replacement) {
+      updateStmt.run(replacement, row.id);
+      seen.add(replacement);
+    }
+  }
 }
 
 const db = initDatabase();
